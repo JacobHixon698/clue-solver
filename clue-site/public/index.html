@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clue Solver: Free Clue & Cluedo Detective Notes and Odds</title>
+<meta name="description" content="Free Clue (Cluedo) solver. Track every turn on a digital detective sheet, see who likely did it, and get a suggested next guess. No sign-up.">
+<link rel="canonical" href="https://clue.hixon.me/">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clue Solver: Free Clue & Cluedo Detective Notes and Odds">
+<meta property="og:description" content="Free Clue (Cluedo) solver. Track every turn on a digital detective sheet, see who likely did it, and get a suggested next guess. No sign-up.">
+<meta property="og:url" content="https://clue.hixon.me/">
+<meta property="og:image" content="https://clue.hixon.me/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Clue Solver", "url": "https://clue.hixon.me/", "description": "Free Clue (Cluedo) solver. Track every turn on a digital detective sheet, see who likely did it, and get a suggested next guess. No sign-up.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--cell:#fff;--label:#000;--label2:rgba(60,60,67,.78);--sep:rgba(60,60,67,.22);--fill:rgba(118,118,128,.12);--accent:#a3243b;--on:#fff;--tint:#f7e6e9;--ok:#1b6e34;--okbg:#e3f4e8;--glass:rgba(255,255,255,.72);--seg:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--cell:#1c1c1e;--label:#fff;--label2:rgba(235,235,245,.65);--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.26);--accent:#ff8595;--on:#2b0007;--tint:#3b1a21;--ok:#5fdc80;--okbg:#14301d;--glass:rgba(30,30,32,.72);--seg:#636366}}
+:root[data-theme=dark]{--bg:#000;--cell:#1c1c1e;--label:#fff;--label2:rgba(235,235,245,.65);--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.26);--accent:#ff8595;--on:#2b0007;--tint:#3b1a21;--ok:#5fdc80;--okbg:#14301d;--glass:rgba(30,30,32,.72);--seg:#636366}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--label);font:1.0625rem/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:2.125rem;line-height:1.2;letter-spacing:-.02em;margin:8px 4px 16px}
+h2{font-size:1.25rem;letter-spacing:-.01em;margin:24px 4px 8px}
+.note{font-size:.8125rem;color:var(--label2);margin:8px 16px}
+.list,.card{background:var(--cell);border-radius:22px;overflow:hidden}
+.card{padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 16px;position:relative}
+.row+.row:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+input,select{font:inherit;color:var(--label);background:var(--fill);border:0;border-radius:10px;min-height:44px;padding:0 12px;max-width:62%;min-width:0}
+input[type=number]{width:64px;text-align:center}
+.row input[data-name]{flex:1;max-width:none}
+button{font-family:inherit;font-size:1.0625rem;font-weight:600;border:0;border-radius:14px;min-height:44px;min-width:44px;padding:0 20px;cursor:pointer;background:var(--fill);color:var(--accent)}
+button:active{opacity:.7}
+.main{background:var(--accent);color:var(--on);width:100%;min-height:50px;margin-top:20px}
+.btns{display:flex;gap:8px;margin-top:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;max-width:none}
+.chips span{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill)}
+.chips input:checked+span{background:var(--accent);color:var(--on);font-weight:600}
+.chips input:checked+span:before{content:"✓";margin-right:6px}
+.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.chips+h3,h3{font-size:.9375rem;color:var(--label2);margin:16px 0 8px}
+h3:first-child{margin-top:0}
+summary{min-height:44px;display:flex;align-items:center;margin:8px 16px 0;color:var(--accent);cursor:pointer}
+/* envelope: the one signature element */
+.case{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{background:var(--cell);border-radius:22px;padding:14px 12px;text-align:center;border:2px solid transparent}
+.pick.sure{background:var(--tint);border-color:var(--accent)}
+.pick small{display:block;font-size:.8125rem;color:var(--label2)}
+.pick strong{display:block;font:600 1.125rem/1.2 ui-serif,"New York",Georgia,serif;margin:8px 0;min-height:2.4em}
+.pick em{font-style:normal;font-size:1.75rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.stat{background:var(--cell);border-radius:18px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8125rem;color:var(--label2)}
+.ring{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--fill) 0)}
+.ring em{width:68px;height:68px;border-radius:50%;background:var(--cell);display:grid;place-items:center;font-size:1.25rem}
+.pick.sure .ring em{background:var(--tint)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:.5px solid var(--sep)}
+.bars button{flex:1;min-width:0;height:100%;padding:0;background:none;border-radius:4px 4px 0 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bars i{display:block;width:100%;max-width:24px;min-height:3px;background:var(--accent);border-radius:4px 4px 0 0}
+.bars span{font-size:.75rem;color:var(--label2);margin-bottom:4px;font-weight:600}
+.read{margin:8px 0 0;font-size:.8125rem;color:var(--label2);min-height:2.4em}
+#heat{table-layout:auto}
+#heat th,#heat td{padding:6px 2px;border:0}
+#heat th:first-child,#heat td:first-child{padding-left:14px;padding-right:6px}
+#heat thead th{font-size:.75rem;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+#heat td+td span{display:block;min-width:42px;padding:6px 2px;border-radius:6px;font-size:.75rem;font-variant-numeric:tabular-nums;background:var(--fill)}
+#heat td span.h0{background:none;color:var(--label2)}
+#heat td span.h1{background:#f7e6e9;color:#000}#heat td span.h2{background:#efc3cb;color:#000}#heat td span.h3{background:#e094a2;color:#000}#heat td span.h4{background:#b0374f;color:#fff}#heat td span.h5{background:#6d0f22;color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #heat td span.h1{background:#33191f;color:#fff}:root:not([data-theme=light]) #heat td span.h2{background:#55222d;color:#fff}:root:not([data-theme=light]) #heat td span.h3{background:#822f40;color:#fff}:root:not([data-theme=light]) #heat td span.h4{background:#d25a70;color:#000}:root:not([data-theme=light]) #heat td span.h5{background:#ff9dab;color:#000}}
+:root[data-theme=dark] #heat td span.h1{background:#33191f;color:#fff}:root[data-theme=dark] #heat td span.h2{background:#55222d;color:#fff}:root[data-theme=dark] #heat td span.h3{background:#822f40;color:#fff}:root[data-theme=dark] #heat td span.h4{background:#d25a70;color:#000}:root[data-theme=dark] #heat td span.h5{background:#ff9dab;color:#000}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 12px;align-items:start}
+.odd{display:grid;grid-template-columns:minmax(0,1fr) 34% 46px;gap:10px;align-items:center;min-height:32px;font-size:.9375rem}
+.odd i{height:8px;background:var(--fill);border-radius:4px;overflow:hidden}
+.odd b{display:block;height:100%;background:var(--accent);border-radius:4px}
+.odd>span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--label2)}
+.who{display:block;padding:12px 16px}
+.who p{margin:4px 0 0;font-size:.9375rem;color:var(--label2)}
+.turn{font-size:.9375rem}
+.turn small{display:block;color:var(--label2);font-size:.8125rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{padding:9px 8px;text-align:center;white-space:nowrap;border-bottom:.5px solid var(--sep)}
+th:first-child,td:first-child{text-align:left;padding-left:16px;position:sticky;left:0;background:var(--cell)}
+.cat th{text-align:left;color:var(--label2);font-size:.8125rem;padding-top:18px}
+.yes{background:var(--okbg);color:var(--ok);font-weight:700}.no{color:var(--label2)}.sol{background:var(--tint);color:var(--accent);font-weight:700}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(92vw,380px);display:flex;gap:4px;padding:4px;border-radius:30px;background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:.5px solid var(--sep);z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:0;border-radius:26px;background:none;color:var(--label2);font-size:.75rem}
+nav button[aria-current]{background:var(--fill);color:var(--accent)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#error{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:460px;margin:auto;background:var(--accent);color:var(--on);padding:12px 16px;border-radius:14px;font-size:.9375rem;z-index:6}
+#error:empty{display:none}
+@media(min-width:900px){
+ nav{left:0;top:0;bottom:0;transform:none;width:220px;flex-direction:column;border-radius:0;border-width:0 .5px 0 0;padding:20px 12px}
+ nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:1.0625rem;border-radius:12px;min-height:44px}
+ body.playing main{margin-left:max(220px,calc(50% - 380px));margin-right:auto;width:min(980px,calc(100% - 220px));padding:24px 32px}
+ #error{bottom:20px}
+}
+@media(max-width:420px){.pick strong{font-size:.9375rem}.ring{width:68px;height:68px}.ring em{width:54px;height:54px;font-size:1rem}.pick{padding:12px 6px}}
+@media(prefers-reduced-transparency:reduce){nav{background:var(--cell);backdrop-filter:none}}
+.theme{display:flex;width:max-content;margin-left:auto;padding:2px;gap:2px;border-radius:12px;background:var(--fill)}
+.theme button{min-height:44px;padding:0 14px;border-radius:10px;background:none;color:var(--label);font-size:.8125rem}
+.theme button[aria-pressed=true]{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pickers{padding:4px 16px 16px}
+.pickers h3{margin:14px 0 8px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button{font-weight:400;font-size:.9375rem;color:var(--label);border-radius:999px;padding:0 16px}
+.choices button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+.pickers select{display:none}
+.tip{margin-bottom:12px;background:var(--tint)}.tip b{display:block;color:var(--accent)}.tip p{margin:4px 0 0;font-size:.9375rem}
+.warn{background:var(--tint);border:2px solid var(--accent);border-radius:18px;padding:12px 16px;margin-bottom:10px;font-size:.9375rem;font-weight:600}
+.guess{display:block;padding:12px 16px}.guess small{display:block;color:var(--label2);font-size:.8125rem;margin-top:2px}
+.guess em{font-style:normal;font-size:.8125rem;font-weight:700;color:var(--accent)}
+.meter{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:8px 0 4px}.meter b{display:block;height:100%;background:var(--accent)}
+.about ol{margin:0;padding-left:20px}.about li{margin-bottom:6px}.about p{margin:0}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">Clue Solver needs JavaScript turned on to run.</p></noscript>
+<main>
+<div class="theme" role="group" aria-label="Appearance"><button data-theme-set="auto">Auto</button><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></div>
+<div id="setup">
+<h1>Clue Solver</h1>
+<p class="note">A free detective notebook for Clue and Cluedo that does the logic for you. Set up your game below.</p>
+<h2>Players</h2>
+<p class="note">In turn order, clockwise, including you. The number is how many cards each holds.</p>
+<div class="list" id="players"></div>
+<div class="btns"><button id="addP">Add Player</button><button id="delP">Remove Player</button></div>
+<div class="list" style="margin-top:12px"><label class="row">Which one is you?<select id="me"></select></label></div>
+<h2>Your Cards</h2>
+<div class="card chips-wrap" id="mine"></div>
+<details><summary>Some cards are face up</summary><div class="card" id="table"></div></details>
+<button class="main" id="start">Start Game</button>
+<h2>How It Works</h2>
+<div class="card about">
+<ol><li>Add the players and mark the cards in your hand.</li><li>Log each suggestion and who showed a card.</li><li>Check the dashboard for odds, and ask the Coach what to guess next.</li></ol>
+<h3>Is it free?</h3><p>Yes. There's no account and nothing to install.</p>
+<h3>Where is my game saved?</h3><p>Only in your browser, on your device.</p>
+<h3>Does it work for Cluedo?</h3><p>Yes, if your edition uses the classic suspects, weapons and rooms shown above.</p>
+<h3>How are the odds worked out?</h3><p>It rules out impossible deals using your cards and every logged turn, then estimates from thousands of the deals that are still possible.</p>
+</div>
+<p class="note">Unofficial fan-made tool. Not affiliated with or endorsed by Hasbro. Clue and Cluedo are trademarks of their owner.</p>
+</div>
+
+<div id="game" hidden>
+<section data-view="dash">
+<h1>Dashboard</h1>
+<div class="btns" style="margin:0 0 16px"><button id="edit">Edit Players &amp; Cards</button><button id="reset">New Game</button></div>
+<div id="status" class="note" role="status"></div>
+<div id="alert" role="status"></div>
+<div class="case" id="picks"></div>
+<div class="stats" id="stats"></div>
+<h2>Case Narrowing</h2>
+<div class="card"><div id="trend"></div><p class="read" id="trendRead" aria-live="polite"></p></div>
+<h2>Heat Map</h2>
+<p class="note">Who likely holds each card. Darker means more likely.</p>
+<div class="list scroll"><table id="heat"></table></div>
+<h2>Odds</h2>
+<div class="cols" id="odds"></div>
+<p class="note">Estimates that treat every deal still possible as equally likely.</p>
+<div class="cols"><div><h2>Known Hands</h2><div class="list" id="hands"></div></div>
+<div><h2>Recent Turns</h2><div class="list" id="recent"></div></div></div>
+</section>
+
+<section data-view="log" hidden>
+<h1>Log Turn</h1>
+<div class="card pickers">
+<h3 id="l-asker">Who asked</h3><select id="asker" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-asker" data-for="asker"></div>
+<h3 id="l-s0">Suspect</h3><select id="s0" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-s0" data-for="s0"></div>
+<h3 id="l-s1">Weapon</h3><select id="s1" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-s1" data-for="s1"></div>
+<h3 id="l-s2">Room</h3><select id="s2" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-s2" data-for="s2"></div>
+</div>
+<h2>Answer</h2>
+<div class="card tip" id="tip" role="status" hidden></div>
+<div class="card pickers">
+<h3 id="l-shower">Who showed a card</h3><select id="shower" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-shower" data-for="shower"></div>
+<h3 id="l-seen">Card shown</h3><select id="seen" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-seen" data-for="seen"></div>
+</div>
+<button class="main" id="log">Add Turn</button>
+<p class="note" id="said" role="status"></p>
+<h2>History</h2>
+<div class="list" id="history"></div>
+</section>
+
+<section data-view="coach" hidden>
+<h1>Coach</h1>
+<h2>Best Next Guess</h2>
+<div class="card pickers"><h3 id="l-here">Which room are you in?</h3><select id="here" tabindex="-1"></select><div class="choices" role="group" aria-labelledby="l-here" data-for="here"></div></div>
+<div class="list" id="guess" style="margin-top:12px"></div>
+<p class="note">Ranked by how much the answer should tell you about the envelope. It assumes a player with two matches picks one at random.</p>
+<h2>Opponent Watch</h2>
+<div class="list" id="watch"></div>
+<p class="note">Estimates what a careful player could work out from their own cards and the logged turns. It can't see their notes or guess their hunches.</p>
+</section>
+
+<section data-view="sheet" hidden>
+<h1>Detective Sheet</h1>
+<p class="note">✔ has it · ✖ doesn't · blank is unknown</p>
+<div class="list scroll"><table id="grid"></table></div>
+</section>
+</div>
+</main>
+<nav id="tabs" aria-label="Views" hidden>
+<button data-tab="dash" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z"/></svg>Dashboard</button>
+<button data-tab="log"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Log Turn</button>
+<button data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.500 1 1.200 1 2.100h5c0-.900.400-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Coach</button>
+<button data-tab="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M11 4v16"/></svg>Sheet</button>
+</nav>
+<p id="error" role="alert"></p>
+
+<script>
+const CATS=[
+ ["Suspects",["Miss Scarlet","Colonel Mustard","Mrs. White","Mr. Green","Mrs. Peacock","Professor Plum"]],
+ ["Weapons",["Candlestick","Dagger","Lead Pipe","Revolver","Rope","Wrench"]],
+ ["Rooms",["Kitchen","Ballroom","Conservatory","Dining Room","Billiard Room","Library","Lounge","Hall","Study"]]
+];
+const CARDS=CATS.flatMap(c=>c[1]);
+const CAT=CATS.flatMap((c,i)=>c[1].map(()=>i));
+const KEY="clueSolverHelper";
+
+/* ---------- solver ----------
+   Holders: 0..n-1 players, n = envelope, n+1 = face up.
+   can[card] is a bitmask of holders that could still have it. */
+function makeModel(g){
+  const n=g.players.length, E=n, T=n+1;
+  const can=CARDS.map(()=>(1<<(n+1))-1);
+  const clauses=[];
+  CARDS.forEach((_,c)=>{
+    if(g.table.includes(c)) can[c]=1<<T;
+    else if(g.mine.includes(c)) can[c]=1<<g.me;
+    else can[c]&=~(1<<g.me);
+  });
+  for(const t of g.log){
+    const end=t.shower<0?t.asker:t.shower;
+    for(let p=(t.asker+1)%n;p!==end;p=(p+1)%n) for(const c of t.cards) can[c]&=~(1<<p);
+    if(t.shower>=0){
+      if(t.seen>=0) can[t.seen]&=1<<t.shower;
+      else clauses.push([t.shower,t.cards]);
+    }
+  }
+  return {n,E,can,clauses,sizes:g.players.map(p=>p.size)};
+}
+
+/* Apply forced moves until nothing changes. False = contradiction. */
+function propagate(m,can){
+  let changed=true;
+  const set=(c,v)=>{if(can[c]!==v){can[c]=v;changed=true}};
+  while(changed){
+    changed=false;
+    if(can.some(v=>!v)) return false;
+    for(let h=0;h<m.n;h++){
+      const bit=1<<h; let sure=0,maybe=0;
+      for(const v of can){ if(v===bit) sure++; if(v&bit) maybe++; }
+      const size=m.sizes[h];
+      if(sure>size||maybe<size) return false;
+      if(sure===size) can.forEach((v,c)=>{if(v!==bit&&v&bit) set(c,v&~bit)});
+      else if(maybe===size) can.forEach((v,c)=>{if(v&bit) set(c,bit)});
+    }
+    const eb=1<<m.E;
+    for(let k=0;k<3;k++){
+      const ids=CARDS.map((_,c)=>c).filter(c=>CAT[c]===k);
+      const sure=ids.filter(c=>can[c]===eb), maybe=ids.filter(c=>can[c]&eb);
+      if(sure.length>1||!maybe.length) return false;
+      if(sure.length===1) maybe.forEach(c=>{if(c!==sure[0]) set(c,can[c]&~eb)});
+      else if(maybe.length===1) set(maybe[0],eb);
+    }
+    for(const [p,cards] of m.clauses){
+      const opts=cards.filter(c=>can[c]&(1<<p));
+      if(!opts.length) return false;
+      if(opts.length===1) set(opts[0],1<<p);
+    }
+  }
+  return true;
+}
+
+/* Find one complete legal deal, or null. */
+function search(m,can){
+  if(!propagate(m,can)) return null;
+  let best=-1,bestN=99;
+  can.forEach((v,c)=>{
+    const k=v.toString(2).split("1").length-1;
+    if(k>1&&k<bestN){best=c;bestN=k}
+  });
+  if(best<0) return can;
+  for(let v=can[best];v;v&=v-1){
+    const next=can.slice(); next[best]=v&-v;
+    const r=search(m,next); if(r) return r;
+  }
+  return null;
+}
+
+/* Keep only the holders that appear in at least one legal deal. */
+function solve(g){
+  const m=makeModel(g);
+  if(!search(m,m.can.slice())) return null;
+  const out=CARDS.map(()=>0);
+  CARDS.forEach((_,c)=>{
+    for(let v=m.can[c];v;v&=v-1){
+      const h=v&-v;
+      if(out[c]&h) continue;
+      const t=m.can.slice(); t[c]=h;
+      const r=search(m,t);
+      if(r) r.forEach((x,i)=>out[i]|=x);
+    }
+  });
+  return out;
+}
+
+/* Estimate envelope odds: deal thousands of random hands that obey everything known.
+   Every legal deal counts equally (weights correct for how the dealing is done). */
+function odds(m,can,samples=40000,rand=Math.random,keep){
+  const tot=CARDS.map(()=>0); let sum=0;
+  const grid=CARDS.map(()=>Array(m.n+1).fill(0));
+  const eb=1<<m.E, ALL=(1<<m.n)-1, size=CARDS.map((_,c)=>c);
+  const cats=[0,1,2].map(k=>size.filter(c=>CAT[c]===k&&can[c]&eb));
+  const bits=v=>v.toString(2).split("1").length-1;
+  const order=size.filter(c=>can[c]&(ALL|eb)).sort((a,b)=>bits(can[a]&ALL)-bits(can[b]&ALL));
+  const holder=[];
+  next: for(let i=0;i<samples;i++){
+    let w=1; const env=[], left=m.sizes.slice(); holder.length=0;
+    for(const ids of cats){ const c=ids[rand()*ids.length|0]; env.push(c); holder[c]=m.E; w*=ids.length; }
+    for(const c of order){
+      if(holder[c]!==undefined) continue;
+      let t=0; for(let h=0;h<m.n;h++) if(can[c]&(1<<h)) t+=left[h];
+      if(!t) continue next;
+      let r=rand()*t,h=0;
+      for(;h<m.n;h++) if(can[c]&(1<<h)){ r-=left[h]; if(r<0) break; }
+      w*=t/left[h]; left[h]--; holder[c]=h;
+    }
+    if(left.some(x=>x)) continue;
+    for(const [p,cards] of m.clauses) if(!cards.some(c=>holder[c]===p)) continue next;
+    sum+=w; for(const c of env) tot[c]+=w;
+    if(keep) keep.push([holder.slice(),w]);
+    for(const c of order) grid[c][holder[c]]+=w;
+  }
+  if(!sum) return null;
+  const out=tot.map(x=>x/sum); out.grid=grid.map(r=>r.map(x=>x/sum)); return out;
+}
+
+/* ---------- coach: best guess, what to show, opponent watch ---------- */
+function seeded(){let a=12345;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+
+/* Turn weighted deals into an even-weight set (systematic resampling). */
+function resample(raw,count){
+  const total=raw.reduce((a,d)=>a+d[1],0), out=[];
+  if(!total) return out;
+  let acc=0,i=0;
+  for(let k=0;k<count;k++){
+    const at=(k+.5)*total/count;
+    while(acc+raw[i][1]<at) acc+=raw[i++][1];
+    out.push(raw[i][0]);
+  }
+  return out;
+}
+const entropy=a=>{let t=0,h=0;for(const x of a)t+=x;if(!t)return 0;for(const x of a)if(x>0){const p=x/t;h-=p*Math.log2(p)}return h};
+
+/* Score every suggestion by how much its answer is expected to reveal about the envelope.
+   room = card index of the room you're in, or -1 for any. */
+function bestGuesses(g,deals,room){
+  const n=g.players.length, E=n, N=deals.length;
+  if(!N) return [];
+  const ids=k=>CARDS.map((_,c)=>c).filter(c=>CAT[c]===k);
+  const envs=deals.map(d=>[0,1,2].map(k=>ids(k).findIndex(c=>d[c]===E)));
+  const before=[0,1,2].map(k=>{const a=Array(9).fill(0);for(const e of envs)a[e[k]]++;return entropy(a)});
+  const unknown=before[0]+before[1]+before[2];
+  const list=[];
+  for(const s of ids(0)) for(const w of ids(1)) for(const r of room<0?ids(2):[room]){
+    const cards=[s,w,r];
+    const joint=[0,1,2].map(()=>new Float64Array(16*9)), seen=new Float64Array(16);
+    let noise=0;
+    for(let i=0;i<N;i++){
+      const d=deals[i]; let o=0, match=null;
+      for(let step=1;step<n&&!match;step++){
+        const p=(g.me+step)%n, m=cards.filter(c=>d[c]===p);
+        if(m.length){match=m;o=1+(step-1)*3}
+      }
+      const share=match?1/match.length:1;
+      for(const c of match||[s]){
+        const key=match?o+CAT[c]:0;
+        seen[key]+=share;
+        for(let k=0;k<3;k++) joint[k][key*9+envs[i][k]]+=share;
+      }
+      if(match) noise+=Math.log2(match.length);
+    }
+    const hOut=entropy(seen);
+    let gain=0;
+    for(let k=0;k<3;k++){
+      const marg=Array(9).fill(0); joint[k].forEach((x,j)=>marg[j%9]+=x);
+      gain+=entropy(marg)+hOut-entropy(joint[k]);
+    }
+    const anything=hOut-noise/N; /* learning who holds what, used to break ties */
+    list.push({cards,gain:Math.max(0,gain),share:unknown?Math.max(0,gain)/unknown:0,none:seen[0]/N,score:gain+.1*anything});
+  }
+  return list.sort((a,b)=>b.score-a.score);
+}
+
+/* What player q could work out in one possible deal: own hand, public passes, cards they saw. */
+function viewOf(g,q,d,rand){
+  const n=g.players.length;
+  const log=g.log.map(t=>{
+    let seen=-1;
+    if(t.shower>=0&&(t.asker===q||t.shower===q)){
+      if(t.seen>=0) seen=t.seen;
+      else{const m=t.cards.filter(c=>d[c]===t.shower);seen=m[rand()*m.length|0]}
+    }
+    return {asker:t.asker,cards:t.cards,shower:t.shower,seen};
+  });
+  const mine=CARDS.map((_,c)=>c).filter(c=>d[c]===q);
+  const m=makeModel({players:g.players,me:q,mine,table:g.table,log});
+  const can=m.can.slice();
+  return propagate(m,can)?can:null;
+}
+const envCount=(can,n,k)=>can.filter((v,c)=>CAT[c]===k&&v&(1<<n)).length;
+
+function opponents(g,deals){
+  const n=g.players.length, rand=seeded(), use=deals.filter((_,i)=>i%Math.max(1,deals.length/300|0)===0);
+  return g.players.map((p,q)=>{
+    if(q===g.me) return null;
+    let solved=0,theories=0,total=0;
+    for(const d of use){
+      const can=viewOf(g,q,d,rand); if(!can) continue;
+      const t=envCount(can,n,0)*envCount(can,n,1)*envCount(can,n,2);
+      total++; theories+=t; if(t===1) solved++;
+    }
+    return total?{q,solved:solved/total,theories:theories/total}:null;
+  }).filter(Boolean);
+}
+
+/* Which matching card to show this asker. Best first. */
+function showAdvice(g,asker,cards,deals){
+  const n=g.players.length, rand=seeded(), use=deals.filter((_,i)=>i%Math.max(1,deals.length/300|0)===0);
+  const have=cards.filter(c=>g.mine.includes(c));
+  if(!have.length) return [];
+  const known=have.map(()=>0), room=have.map(()=>0); let total=0;
+  for(const d of use){
+    const can=viewOf(g,asker,d,rand); if(!can) continue;
+    total++;
+    have.forEach((c,i)=>{if(can[c]===1<<g.me)known[i]++; room[i]+=envCount(can,n,CAT[c])});
+  }
+  return have.map((c,i)=>{
+    const mineShown=g.log.filter(t=>t.shower===g.me&&t.seen===c);
+    const before=mineShown.some(t=>t.asker===asker);
+    const others=new Set(mineShown.map(t=>t.asker)).size;
+    const knows=before?1:total?known[i]/total:0;
+    const open=total?room[i]/total:0;
+    return {card:c,before,knows,open,others};
+  }).sort((a,b)=>(b.before-a.before)||(Math.round(b.knows*10)-Math.round(a.knows*10))||(Math.round(b.open*2)-Math.round(a.open*2))||(b.others-a.others))
+  .map((x,i,all)=>{
+    const next=all[1]; /* explain what actually separates the top card from the runner-up */
+    x.why=x.before?"You've already shown it to them, so they learn nothing new."
+      :x.knows>.95?"They can already work out that you have it."
+      :!next?""
+      :Math.round(x.knows*10)>Math.round(next.knows*10)?"They're more likely to have figured this one out already."
+      :Math.round(x.open*2)>Math.round(next.open*2)?"They still have more options in this category, so it narrows them down least."
+      :x.others>next.others?"Others have already seen it from you, so it keeps what you've revealed small."
+      :"Your matches are about equally safe here.";
+    return x;
+  });
+}
+
+/* ---------- page ---------- */
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const fresh=()=>({started:false,players:[{name:"Me",size:6},{name:"Player 2",size:6},{name:"Player 3",size:6}],me:0,mine:[],table:[],log:[]});
+let G=fresh();
+try{G=JSON.parse(localStorage.getItem(KEY))||G}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts=list=>list.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
+
+function deal(){ /* default hand sizes */
+  const n=G.players.length,left=18-G.table.length;
+  G.players.forEach((p,i)=>p.size=Math.floor(left/n)+(i<left%n?1:0));
+}
+function drawSetup(){
+  $("players").innerHTML=G.players.map((p,i)=>`<div class="row"><input data-name="${i}" aria-label="Player ${i+1} name" value="${esc(p.name)}"><input data-size="${i}" aria-label="Cards held by player ${i+1}" type="number" min="1" max="18" value="${p.size}"></div>`).join("");
+  $("me").innerHTML=opts(G.players.map((p,i)=>[i,p.name])); $("me").value=G.me;
+  for(const key of ["mine","table"])
+    $(key).innerHTML=CATS.map(([cat,list])=>`<h3>${cat}</h3><div class="chips">${list.map(name=>{const c=CARDS.indexOf(name);return `<label><input type="checkbox" data-${key}="${c}" ${G[key].includes(c)?"checked":""}><span>${name}</span></label>`}).join("")}</div>`).join("");
+}
+function checkSetup(){
+  const total=G.players.reduce((a,p)=>a+p.size,0)+G.table.length;
+  if(total!==18) return `Player cards plus face-up cards must equal 18 (right now: ${total}).`;
+  if(G.mine.length!==G.players[G.me].size) return `You should have ${G.players[G.me].size} cards checked (you have ${G.mine.length}).`;
+  if(G.mine.some(c=>G.table.includes(c))) return "A card can't be both yours and face up.";
+  return "";
+}
+function chips(){
+  document.querySelectorAll("[data-for]").forEach(box=>{
+    const sel=$(box.dataset.for);
+    box.innerHTML=[...sel.options].map(o=>`<button type="button" data-pick="${o.value}" aria-pressed="${o.value===sel.value}">${esc(o.text)}</button>`).join("");
+  });
+}
+function fillSeen(){
+  const asker=+$("asker").value, shower=+$("shower").value;
+  let list=[[-1,"didn't see it"]];
+  const cards=[0,1,2].map(k=>+$("s"+k).value);
+  if(shower===G.me) list=cards.filter(c=>G.mine.includes(c)).map(c=>[c,CARDS[c]]);
+  else if(shower>=0&&asker===G.me) list=cards.map(c=>[c,CARDS[c]]);
+  $("seen").innerHTML=opts(shower<0?[[-1,"No card"]]:list.length?list:[[-1,"None of yours"]]);
+  if(shower===G.me){const a=advice();if(a.length)$("seen").value=a[0].card}
+  chips();
+  drawTip();
+}
+function fillShower(){
+  const a=+$("asker").value;
+  $("shower").innerHTML=opts([[-1,"Nobody"],...G.players.map((p,i)=>[i,p.name]).filter(x=>x[0]!==a)]);
+  fillSeen();
+}
+const NAMES=["Suspect","Weapon","Room"];
+const cache={};
+function theories(k){ /* possible envelopes after the first k turns */
+  const g={...G,log:G.log.slice(0,k)}, key=JSON.stringify([g.players.map(p=>p.size),g.me,g.mine,g.table,g.log]);
+  if(!(key in cache)){const can=solve(g);cache[key]=can?[0,1,2].reduce((a,t)=>a*can.filter((v,c)=>CAT[c]===t&&v&(1<<g.players.length)).length,1):0}
+  return cache[key];
+}
+function drawTrend(){
+  const v=G.log.map((_,i)=>theories(i+1)); v.unshift(theories(0));
+  const max=Math.max(...v), last=v.length-1;
+  const say=i=>i?`Turn ${i}: ${v[i]} theories left (${v[i-1]-v[i]} ruled out).`:`Start: ${v[0]} theories, from your cards alone.`;
+  $("trend").innerHTML=`<div class="bars">${v.map((x,i)=>`<button data-bar="${i}" title="${say(i)}" aria-label="${say(i)}"><span>${i===0||i===last?x:""}</span><i style="height:${x/max*80}%"></i></button>`).join("")}</div>`;
+  $("trendRead").textContent=last?say(last)+" Tap a bar to see that turn.":say(0);
+  $("trend").onclick=e=>{const b=e.target.closest("[data-bar]");if(b)$("trendRead").textContent=say(+b.dataset.bar)};
+}
+function drawHeat(can,pr){
+  const n=G.players.length, cols=[n,...G.players.map((_,i)=>i)];
+  const cell=(c,h)=>{
+    if(can[c]===1<<h) return '<span class="h5" aria-label="certain">✓</span>';
+    if(!(can[c]&(1<<h))) return '<span class="h0" aria-label="ruled out">·</span>';
+    if(!pr) return "<span>?</span>";
+    const p=pr.grid[c][h]*100;
+    return `<span class="h${p<20?1:p<40?2:p<60?3:4}">${p<1?"<1":Math.min(99,Math.round(p))}%</span>`;
+  };
+  $("heat").innerHTML=`<thead><tr><th>Card</th>${cols.map(h=>`<th>${h===n?"Envelope":esc(G.players[h].name)}</th>`).join("")}</tr></thead><tbody>`+
+    CARDS.map((name,c)=>G.table.includes(c)?"":((c===0||CAT[c]!==CAT[c-1])?`<tr class="cat"><th colspan="${n+2}">${CATS[CAT[c]][0]}</th></tr>`:"")+`<tr><td>${name}</td>${cols.map(h=>`<td>${cell(c,h)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+let deals=[], solvedNow=false;
+function drawGuess(){
+  const room=+$("here").value;
+  if(solvedNow){$("guess").innerHTML='<div class="row guess"><b>You\'ve solved it.</b><small>Get where you need to be and make your accusation.</small></div>';return}
+  const best=bestGuesses(G,deals,room).slice(0,3);
+  if(!best.length||best[0].gain<.005){$("guess").innerHTML='<div class="row guess">No guess here is likely to teach you about the envelope. Try another room.</div>';return}
+  $("guess").innerHTML=best.map((b,i)=>`<div class="row guess"><div><em>${i?"Also good":"Top pick"}</em><br><b>${b.cards.map(c=>CARDS[c]).join(" · ")}</b><div class="meter" aria-hidden="true"><b style="width:${b.share*100}%"></b></div><small>Expected to clear up ${Math.round(b.share*100)}% of the mystery · ${Math.round(b.none*100)}% chance nobody shows</small></div></div>`).join("");
+}
+function drawWatch(){
+  const list=opponents(G,deals);
+  const level=o=>o.solved>=.5?2:o.solved>=.2||o.theories<=4?1:0;
+  $("watch").innerHTML=list.map(o=>`<div class="row guess"><div style="width:100%"><b>${esc(G.players[o.q].name)}</b> · <em>${["Still searching","⚠ Getting close","⚠ Likely ready to accuse"][level(o)]}</em><div class="meter" aria-hidden="true"><b style="width:${o.solved*100}%"></b></div><small>${Math.round(o.solved*100)}% chance they've solved it · about ${Math.round(o.theories)} theories left</small></div></div>`).join("");
+  const hot=list.filter(o=>level(o)).sort((a,b)=>b.solved-a.solved);
+  $("alert").innerHTML=hot.length?`<div class="warn">⚠ ${hot.map(o=>esc(G.players[o.q].name)).join(", ")} ${hot.length>1?"are":"is"} ${level(hot[0])===2?"likely ready to accuse":"getting close"}. See Coach.</div>`:"";
+}
+function advice(){
+  const asker=+$("asker").value, cards=[0,1,2].map(k=>+$("s"+k).value);
+  return asker===G.me?[]:showAdvice(G,asker,cards,deals);
+}
+function drawTip(){
+  const a=advice(), box=$("tip");
+  box.hidden=!a.length;
+  if(a.length) box.innerHTML=`<b>If it's on you, show ${CARDS[a[0].card]}</b><p>${a.length>1?a[0].why:"It's your only match, so you have to show it."}</p>`;
+}
+function drawGame(){
+  const can=solve(G), n=G.players.length;
+  if(!can) return false;
+  const raw=[], pr=odds(makeModel(G),can,40000,seeded(),raw);
+  deals=resample(raw,3000);
+  const val=c=>can[c]===1<<n?1:pr?pr[c]:0;
+  const pct=c=>{if(can[c]===1<<n)return "100%";if(!pr)return "?";const p=pr[c]*100;return p<1?"<1%":p>99?">99%":Math.round(p)+"%"};
+  const poss=[0,1,2].map(k=>CARDS.map((_,c)=>c).filter(c=>CAT[c]===k&&can[c]&(1<<n)).sort((x,y)=>val(y)-val(x)));
+  const solved=poss.every(p=>p.length===1);
+  $("status").textContent=solved?"Case solved. You're ready to accuse.":"Leading theory";
+  $("picks").innerHTML=poss.map((p,k)=>{
+    const tied=p.filter(c=>Math.abs(val(c)-val(p[0]))<.015).length;
+    return `<div class="pick${p.length===1?" sure":""}"><small>${p.length===1?"✓ ":""}${NAMES[k]}</small><strong>${tied>1?tied+" tied":CARDS[p[0]]}</strong><div class="ring" style="--p:${val(p[0])*100}"><em>${pct(p[0])}</em></div></div>`;
+  }).join("");
+  drawTrend(); drawHeat(can,pr);
+  solvedNow=solved; drawGuess(); drawWatch(); drawTip();
+  const located=can.filter(v=>(v&(v-1))===0).length;
+  const stat=(v,t)=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`;
+  $("stats").innerHTML=stat(G.log.length,"Turns logged")+stat(located+"/21","Cards located")+stat(poss.reduce((a,p)=>a*p.length,1),"Theories left");
+  $("odds").innerHTML=poss.map((p,k)=>`<div class="card"><h3>${NAMES[k]}s</h3>${p.map(c=>`<div class="odd"><span>${CARDS[c]}</span><i aria-hidden="true"><b style="width:${val(c)*100}%"></b></i><span>${pct(c)}</span></div>`).join("")}</div>`).join("");
+  $("hands").innerHTML=G.players.map((p,h)=>{
+    const has=CARDS.filter((_,c)=>can[c]===1<<h);
+    return `<div class="row who"><div><b>${esc(p.name)}</b> · ${has.length} of ${p.size}<p>${has.join(", ")||"Nothing confirmed yet"}</p></div></div>`;
+  }).join("");
+  const turn=(t,i,del)=>`<div class="row turn"><div>${esc(G.players[t.asker].name)}: ${t.cards.map(c=>CARDS[c]).join(", ")}<small>${t.shower<0?"Nobody showed":esc(G.players[t.shower].name)+" showed "+(t.seen>=0?CARDS[t.seen]:"a card")}</small></div>${del?`<button data-del="${i}" aria-label="Delete turn ${i+1}">✕</button>`:""}</div>`;
+  const empty='<div class="row turn">No turns yet. Add one in Log Turn.</div>';
+  $("history").innerHTML=G.log.map((t,i)=>turn(t,i,true)).reverse().join("")||empty;
+  $("recent").innerHTML=G.log.map((t,i)=>turn(t,i)).slice(-4).reverse().join("")||empty;
+  const holders=[...G.players.map(p=>p.name),"Envelope"];
+  $("grid").innerHTML=`<tr><th>Card</th>${holders.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>`+
+    CARDS.map((name,c)=>{
+      const head=(c===0||CAT[c]!==CAT[c-1])?`<tr class="cat"><th colspan="${n+2}">${CATS[CAT[c]][0]}</th></tr>`:"";
+      const cells=holders.map((_,h)=>{
+        if(can[c]===1<<h) return `<td class="${h===n?"sol":"yes"}" aria-label="has it">✔</td>`;
+        return can[c]&(1<<h)?'<td aria-label="unknown"></td>':'<td class="no" aria-label="does not have it">✖</td>';
+      }).join("");
+      return head+`<tr><td>${name}${G.table.includes(c)?" (face up)":""}</td>${cells}</tr>`;
+    }).join("");
+  return true;
+}
+function theme(mode){
+  if(mode==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=mode;
+  document.querySelectorAll("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===mode));
+  try{localStorage.setItem("clueTheme",mode)}catch(e){}
+}
+function tab(name){
+  document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==name);
+  document.querySelectorAll("[data-tab]").forEach(b=>b.dataset.tab===name?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  $("error").textContent=""; scrollTo(0,0);
+}
+function show(){
+  $("setup").hidden=G.started; $("game").hidden=$("tabs").hidden=!G.started; document.body.classList.toggle("playing",G.started);
+  $("start").textContent=G.log.length?"Save and Resume":"Start Game";
+  if(!G.started) return drawSetup();
+  $("asker").innerHTML=opts(G.players.map((p,i)=>[i,p.name]));
+  CATS.forEach(([,list],k)=>$("s"+k).innerHTML=opts(list.map(x=>[CARDS.indexOf(x),x])));
+  $("here").innerHTML=opts([[-1,"Any room"],...CATS[2][1].map(x=>[CARDS.indexOf(x),x])]);
+  drawGame(); fillShower(); tab("dash");
+}
+
+document.addEventListener("change",e=>{
+  const d=e.target.dataset;
+  if(d.name!==undefined){G.players[d.name].name=e.target.value||"Player";drawSetup()}
+  else if(d.size!==undefined) G.players[d.size].size=+e.target.value;
+  else if(d.mine!==undefined||d.table!==undefined){
+    const key=d.mine!==undefined?"mine":"table", c=+d[key];
+    G[key]=e.target.checked?[...G[key],c]:G[key].filter(x=>x!==c);
+    if(key==="table"){deal();drawSetup()}
+  }
+  else if(e.target.id==="me") G.me=+e.target.value;
+  else if(e.target.id==="asker") fillShower();
+  else if(["shower","s0","s1","s2"].includes(e.target.id)) fillSeen();
+  else if(e.target.id==="here") drawGuess();
+  save();
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.tab) return tab(t.dataset.tab);
+  if(t.dataset.themeSet) return theme(t.dataset.themeSet);
+  if(t.dataset.pick!==undefined){
+    const id=t.parentElement.dataset.for, sel=$(id); sel.value=t.dataset.pick;
+    sel.dispatchEvent(new Event("change",{bubbles:true})); chips();
+    document.querySelector(`[data-for="${id}"] [data-pick="${sel.value}"]`).focus({preventScroll:true});
+    return;
+  }
+  const id=t.id, del=t.dataset.del;
+  if(!id&&del===undefined) return;
+  if(["addP","delP","start","log","reset","edit"].includes(id)||del!==undefined) $("error").textContent="";
+  if((id==="addP"||id==="delP")&&G.log.length){$("error").textContent="To change the number of players, tap Save and Resume, then New Game.";return}
+  if(id==="edit"){G.started=false;show();scrollTo(0,0)}
+  if(id==="addP"&&G.players.length<6){G.players.push({name:"Player "+(G.players.length+1),size:0});deal();drawSetup()}
+  if(id==="delP"&&G.players.length>2){G.players.pop();G.me=Math.min(G.me,G.players.length-1);deal();drawSetup()}
+  if(id==="start"){
+    const err=checkSetup()||(solve(G)?"":"That setup isn't possible. Check your cards.");
+    if(err) $("error").textContent=err; else{G.started=true;show()}
+  }
+  if(id==="log"){
+    const t={asker:+$("asker").value,cards:[0,1,2].map(k=>+$("s"+k).value),shower:+$("shower").value,seen:+$("seen").value};
+    if(t.shower===G.me&&!t.cards.some(c=>G.mine.includes(c))) $("error").textContent="You don't hold any of those cards.";
+    else{
+      G.log.push(t);
+      if(drawGame()){$("asker").value=(t.asker+1)%G.players.length;fillShower();$("said").textContent=`Turn ${G.log.length} added.`}
+      else{G.log.pop();$("error").textContent="That contradicts what's already logged. Check this entry or an earlier one."}
+    }
+  }
+  if(del!==undefined){G.log.splice(+del,1);drawGame()}
+  if(id==="reset"&&confirm("Clear this game?")){G=fresh();show()}
+  save();
+});
+let saved="auto"; try{saved=localStorage.getItem("clueTheme")||"auto"}catch(e){}
+theme(saved);
+show();
+}
+</script>
+</body>
+</html>
